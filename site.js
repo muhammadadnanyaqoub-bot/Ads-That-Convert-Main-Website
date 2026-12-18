@@ -210,6 +210,32 @@ $$('.scr').forEach(function(a){var orig=a.textContent,busy=false;a.addEventListe
   var iv=setInterval(function(){a.textContent=orig.split('').map(function(ch,i){return ch===' '?' ':i<f/1.6?orig[i]:CH[Math.random()*CH.length|0]}).join('');f++;
     if(f/1.6>n){clearInterval(iv);a.textContent=orig;busy=false}},28)})});
 
+/* ---------- email links: let visitors choose Gmail, Outlook, their mail app, or copy ---------- */
+(function(){
+  var pop=null;
+  function close(){if(pop){pop.remove();pop=null}}
+  d.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="mailto:"]');
+    if(!a){if(pop&&!e.target.closest('.mpop'))close();return}
+    e.preventDefault();close();
+    var to=a.getAttribute('href').slice(7).split('?')[0],enc=encodeURIComponent(to);
+    pop=d.createElement('div');pop.className='mpop';pop.setAttribute('role','menu');
+    pop.innerHTML='<b>'+to+'</b><a role="menuitem" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to='+enc+'">Open in Gmail</a>'+
+      '<a role="menuitem" target="_blank" rel="noopener" href="https://outlook.live.com/mail/0/deeplink/compose?to='+enc+'">Open in Outlook.com</a>'+
+      '<a role="menuitem" href="mailto:'+to+'" data-direct="1">Use my email app</a><button type="button" role="menuitem">Copy address</button>';
+    b.appendChild(pop);
+    var r=a.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+    var x=clamp(r.left,12,innerWidth-pw-12),y=r.bottom+8;if(y+ph>innerHeight-12)y=r.top-ph-8;
+    pop.style.left=x+'px';pop.style.top=Math.max(12,y)+'px';
+    pop.querySelector('[data-direct]').addEventListener('click',function(ev){ev.stopPropagation();location.href='mailto:'+to;close()});
+    pop.querySelector('button').addEventListener('click',function(){var bt=this;function ok(){bt.textContent='Copied ✓';setTimeout(close,900)}
+      if(navigator.clipboard)navigator.clipboard.writeText(to).then(ok,ok);else{var t=d.createElement('textarea');t.value=to;b.appendChild(t);t.select();try{d.execCommand('copy')}catch(_){}t.remove();ok()}});
+    $$('a',pop).forEach(function(x){if(!x.dataset.direct)x.addEventListener('click',function(){setTimeout(close,100)})});
+  },true);
+  addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+  addEventListener('scroll',close,{passive:true});
+})();
+
 /* ---------- cookie notice ---------- */
 (function(){var ok;try{ok=localStorage.getItem('atc_cookie_ok')}catch(e){}if(ok)return;
   var cb=d.createElement('div');cb.className='ckbar';cb.setAttribute('role','region');cb.setAttribute('aria-label','Cookie notice');
@@ -239,6 +265,7 @@ layout();setStep(0);requestAnimationFrame(loop);
   var ICON={appt:['ok','✓','Appointments'],lead:['ld','+','Leads'],close:['cl','$','Job closed'],acct:['ac','★','Partner']};
   /* one event -> headline + detail. A partner first name is shown only when the event really belongs to that partner */
   function lines(ev){
+    if(ev.title)return ['<b>'+esc(ev.title)+'</b>',ev.detail?esc(ev.detail):''];
     var who=ev.who?'<b>'+esc(ev.who)+'’s</b> '+M+esc(ev.niche)+' client'+(ev.plural?'s':''):'<b>'+esc(ev.mkt||'')+'</b> '+M+esc(ev.niche)+' client';
     var det=ev.detail?esc(ev.detail):
       ev.type==='close'?'just closed a <b>'+esc(ev.value)+'</b> job':
@@ -261,11 +288,12 @@ layout();setStep(0);requestAnimationFrame(loop);
     var d;do{d=3000+Math.round(Math.random()*4)*1000}while(d===lastD);lastD=d;if(RM)d=7000;qi++;
     tm=setTimeout(step,d);
   }
-  var feed=dash.getAttribute('data-feed');
+  var feed=dash.getAttribute('data-feed'),dq=dash.getAttribute('data-queue');
   if(feed){ /* REAL MODE: real events (appointments, leads, closed jobs) from your feed */
     live=true;var bd=document.getElementById('ldbadge');if(bd){bd.className='live';bd.innerHTML='<i></i>LIVE'}var ft=document.getElementById('ldft');if(ft)ft.textContent='Latest activity';
     function pull(){fetch(feed,{cache:'no-store'}).then(function(r){return r.json()}).then(function(rows){if(rows&&rows.length){queue=rows.slice(0,12)}}).catch(function(){})}
     pull();setInterval(pull,30000);
+  }else if(dq){try{queue=JSON.parse(dq)}catch(e){}
   }else{ /* NO FEED YET: real, published wins. Add who:'FirstName' to a win only if it is that partner's client */
     /* Real wins only. Each card uses a result that the partner agency itself reported, or a published case study they own */
     var P='partner-';
