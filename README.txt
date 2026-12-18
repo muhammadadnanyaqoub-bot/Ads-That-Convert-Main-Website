@@ -1,30 +1,23 @@
-ADS THAT CONVERT — Multi-page site (split from the single-page version)
-======================================================================
-Same design & CSS as before, now as separate HTML files.
+ADS THAT CONVERT — website (v2 redesign, December 2026)
+=======================================================
 
-PAGES
-  index.html     → Home
-  services.html  → Services
-  results.html   → Results
-  about.html     → About
-  contact.html   → Contact
-  privacy.html   → Privacy Policy   (linked from the footer)
-  terms.html     → Terms of Service (linked from the footer)
-  assets/        → logo + favicon (used by the og:image social-preview tag)
+UPLOAD (GitHub → Vercel deploys automatically)
+  Upload EVERYTHING in this folder to the root of the GitHub repo, including the
+  "assets" folder. Same file names replace the old pages automatically.
 
-WHAT CHANGED vs the single-page file
-  • The nav (and all in-page buttons/footer links) now point to real .html files
-    instead of #anchors — each page is its own document with a normal reload.
-  • Each page has its OWN <title>, <meta name="description">, and a self-referencing
-    <link rel="canonical"> (plus matching Open Graph / Twitter tags) for SEO.
-  • The active nav item is highlighted per page.
-  • Everything else is identical: same styles, animations, Calendly, WhatsApp button,
-    cookie banner, lightbox on the Results page, and the tracking settings block.
+WHAT'S WHERE
+  *.html                 the 13 pages (home, services, industries, results, about, contact,
+                         4 industry pages, privacy, terms, email-policy)
+  assets/site.css        all the styling for every page (one file, cached by browsers)
+  assets/site.js         all the animations, Cal.com booking, Google Tag Manager, cookie notice
+  assets/fonts/          the 3 fonts, hosted on your own site (faster than Google Fonts)
+  assets/img/            logos (maroon / white / black, crisp SVG), favicon, social preview image
+  assets/img/results/    all result screenshots (compressed WebP)
+  sitemap.xml, robots.txt, llms.txt, vercel.json
 
-CANONICAL DOMAIN
-  Canonicals currently use https://adsthatconvert.co/ . If your live domain is
-  different, do a find-and-replace of "https://adsthatconvert.co/" across the files.
-
-DEPLOY
-  Upload ALL files + the assets folder to GitHub (keep index.html at the top level).
-  Vercel will serve index.html as the homepage and /services.html, /results.html, etc.
+GOOD TO KNOW
+  • Tracking (GTM → Meta Pixel) only fires on adsthatconvert.agency, so local previews
+    never add fake visits to your ad data.
+  • email-policy.html has NO scripts on purpose (SURBL requirement). Keep it that way.
+  • After changing site.css or site.js, bump the "?v=20261216" number in the pages so
+    browsers fetch the new version.
